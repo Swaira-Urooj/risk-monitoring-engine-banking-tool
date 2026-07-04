@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Governance Risk Monitoring Engine — Pakistan Banking</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#0a0e17; --surface:#0f1520; --surface2:#151d2e; --surface3:#1a2540;
+    --border:#1e2d47; --border2:#253550; --accent:#00d4ff;
+    --green:#00c896; --orange:#ff8c42; --red:#ff3d5a; --yellow:#ffc234;
+    --text:#c8d8e8; --text2:#7a96b0; --text3:#4a6080;
+    --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+  body::after{content:'';position:fixed;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(0,136,204,0.08) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  .glow-r{position:fixed;bottom:-150px;right:-150px;width:500px;height:500px;background:radial-gradient(circle,rgba(0,200,150,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  .wrapper{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:0 24px 60px;}
+  header{padding:32px 0 28px;border-bottom:1px solid var(--border);margin-bottom:32px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .eyebrow::before{content:'';display:inline-block;width:20px;height:1px;background:var(--accent);}
+  h1{font-family:var(--mono);font-size:clamp(20px,3vw,32px);font-weight:600;color:#fff;letter-spacing:-0.02em;line-height:1.1;}
+  h1 span{color:var(--accent);}
+  .header-sub{margin-top:8px;font-size:13px;color:var(--text2);font-weight:300;letter-spacing:0.03em;}
+  .reg-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .reg-badge{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:0.1em;padding:5px 10px;border-radius:3px;text-transform:uppercase;}
+  .b-sbp{background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.3);}
+  .b-peca{background:rgba(255,60,90,0.1);color:var(--red);border:1px solid rgba(255,60,90,0.3);}
+  .b-ncsp{background:rgba(0,200,150,0.1);color:var(--green);border:1px solid rgba(0,200,150,0.3);}
+  .b-pakc{background:rgba(255,194,52,0.1);color:var(--yellow);border:1px solid rgba(255,194,52,0.3);}
+  .b-isl{background:rgba(0,200,150,0.12);color:var(--green);border:1px solid rgba(0,200,150,0.35);}
+  .main-grid{display:grid;grid-template-columns:430px 1fr;gap:24px;align-items:start;}
+  @media(max-width:1024px){.main-grid{grid-template-columns:1fr;}}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  .panel-hdr{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface2);}
+  .p-icon{width:28px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);flex-shrink:0;}
+  .p-title{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text);}
+  .panel-body{padding:20px;}
+  .fsec{margin-bottom:20px;}
+  .fsec:last-child{margin-bottom:0;}
+  .slabel{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  .slabel::after{content:'';flex:1;height:1px;background:var(--border2);}
+  .slabel.isl-label{color:var(--green);}
+  .kr{margin-bottom:10px;}
+  .krl{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .krn{font-size:12px;color:var(--text);font-weight:500;}
+  .krm{font-family:var(--mono);font-size:10px;color:var(--text3);}
+  .krt{font-family:var(--mono);font-size:10px;color:var(--text2);margin-bottom:5px;}
+  input[type="number"]{width:100%;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;padding:8px 12px;font-family:var(--mono);font-size:13px;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s;-moz-appearance:textfield;}
+  input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;}
+  input[type="number"]:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,212,255,0.1);}
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pg label{display:block;font-size:11px;color:var(--text2);margin-bottom:5px;font-weight:500;}
+  .btn-row{display:flex;gap:10px;margin-top:20px;}
+  .btn{padding:11px 20px;border-radius:4px;font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:0.08em;cursor:pointer;border:none;transition:all .2s;text-transform:uppercase;}
+  .btn-p{flex:1;background:var(--accent);color:#000;}
+  .btn-p:hover{background:#33ddff;transform:translateY(-1px);box-shadow:0 4px 20px rgba(0,212,255,0.3);}
+  .btn-s{background:var(--surface3);color:var(--text2);border:1px solid var(--border2);}
+  .btn-s:hover{border-color:var(--text2);color:var(--text);}
+  .results-col{display:flex;flex-direction:column;gap:20px;}
+  .score-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative;overflow:hidden;}
+  .score-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--green),transparent);transition:background .5s;}
+  .score-card.high::before{background:linear-gradient(90deg,var(--red),#ff6b35,transparent);}
+  .score-card.medium::before{background:linear-gradient(90deg,var(--orange),var(--yellow),transparent);}
+  .score-card.low::before{background:linear-gradient(90deg,var(--green),var(--accent),transparent);}
+  @media(max-width:768px){.score-card{grid-template-columns:1fr 1fr;}}
+  .mlabel{font-family:var(--mono);font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+  .mval{font-family:var(--mono);font-size:36px;font-weight:600;line-height:1;margin-bottom:4px;}
+  .mval.big{font-size:42px;}
+  .mval.ph{color:var(--text3);}
+  .msub{font-size:12px;color:var(--text2);}
+  .risk-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:3px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:0.08em;}
+  .risk-badge::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .r-HIGH{background:rgba(255,61,90,0.15);color:var(--red);border:1px solid rgba(255,61,90,0.3);}
+  .r-MEDIUM{background:rgba(255,140,66,0.15);color:var(--orange);border:1px solid rgba(255,140,66,0.3);}
+  .r-LOW{background:rgba(0,200,150,0.15);color:var(--green);border:1px solid rgba(0,200,150,0.3);}
+  .pb-wrap{height:3px;background:var(--border);border-radius:2px;margin-top:10px;overflow:hidden;}
+  .pb-fill{height:100%;border-radius:2px;transition:width .6s cubic-bezier(.25,.46,.45,.94);}
+  .tw{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:12px;}
+  thead th{font-family:var(--mono);font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--text3);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--surface2);}
+  tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+  tbody tr:last-child{border-bottom:none;}
+  tbody tr:hover{background:rgba(255,255,255,0.02);}
+  tbody td{padding:10px 14px;color:var(--text);vertical-align:middle;}
+  .rn{font-weight:500;font-size:12px;}
+  .rr{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;}
+  .va{font-family:var(--mono);font-size:12px;color:#fff;}
+  .vt{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:2px;}
+  .sp{font-family:var(--mono);font-size:12px;font-weight:600;padding:3px 10px;border-radius:3px;display:inline-block;}
+  .sb{font-family:var(--mono);font-size:10px;font-weight:500;padding:3px 8px;border-radius:3px;letter-spacing:0.05em;display:flex;align-items:center;gap:5px;white-space:nowrap;width:fit-content;}
+  .s-c{background:rgba(0,200,150,0.15);color:var(--green);border:1px solid rgba(0,200,150,0.25);}
+  .s-p{background:rgba(255,140,66,0.15);color:var(--orange);border:1px solid rgba(255,140,66,0.25);}
+  .s-n{background:rgba(255,61,90,0.15);color:var(--red);border:1px solid rgba(255,61,90,0.25);}
+  .sc-c{background:rgba(0,200,150,0.1);color:var(--green);}
+  .sc-p{background:rgba(255,140,66,0.1);color:var(--orange);}
+  .sc-n{background:rgba(255,61,90,0.1);color:var(--red);}
+  .flags-list{display:flex;flex-direction:column;gap:8px;}
+  .flag-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:4px;background:rgba(255,61,90,0.05);border:1px solid rgba(255,61,90,0.15);border-left:3px solid var(--red);}
+  .fi{font-size:16px;margin-top:1px;flex-shrink:0;}
+  .freg{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--red);letter-spacing:0.1em;margin-bottom:3px;}
+  .fdesc{color:var(--text);font-size:12px;}
+  .rec-list{display:flex;flex-direction:column;gap:10px;}
+  .rec-item{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:4px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);}
+  .rnum{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--accent);line-height:1;text-align:center;padding-top:2px;}
+  .rtitle{font-size:12px;font-weight:600;color:#fff;margin-bottom:3px;}
+  .rdesc{font-size:11px;color:var(--text2);line-height:1.5;}
+  .rtl{display:inline-block;margin-top:5px;font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:2px;background:rgba(0,212,255,0.1);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+  .empty-state{text-align:center;padding:48px 24px;color:var(--text3);}
+  .ei{font-size:40px;margin-bottom:12px;opacity:.5;}
+  .et{font-family:var(--mono);font-size:13px;color:var(--text2);margin-bottom:6px;}
+  .es{font-size:12px;color:var(--text3);}
+  hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+  .err-msg{font-family:var(--mono);font-size:11px;color:var(--red);margin-top:4px;display:none;}
+  .err-msg.vis{display:block;}
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .ani{animation:fadeUp .4s ease forwards;}
+
+  /* ── Bank Type Selector ── */
+  .bank-selector{display:grid;grid-template-columns:1fr 1fr;border-radius:6px;overflow:hidden;border:1px solid var(--border2);margin-bottom:16px;}
+  .bank-tab{padding:12px 10px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;border:none;background:var(--surface3);color:var(--text3);transition:all .25s;text-align:center;line-height:1.4;}
+  .bank-tab:first-child{border-right:1px solid var(--border2);}
+  .bank-tab .btag{display:block;font-size:9px;font-weight:400;opacity:.65;margin-top:3px;letter-spacing:0.04em;text-transform:none;}
+  .bank-tab.tab-conv{background:rgba(0,212,255,0.13);color:var(--accent);border-bottom:2px solid var(--accent);}
+  .bank-tab.tab-isl{background:rgba(0,200,150,0.13);color:var(--green);border-bottom:2px solid var(--green);}
+  .bank-note{font-family:var(--mono);font-size:10px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:4px;padding:10px 13px;margin-bottom:16px;line-height:1.6;}
+  .bank-note.isl-note{border-left-color:var(--green);}
+  .bank-note strong{font-weight:600;color:var(--accent);}
+  .bank-note.isl-note strong{color:var(--green);}
+  .shariah-flag{background:rgba(0,200,150,0.06);border-color:rgba(0,200,150,0.2);border-left-color:var(--green);}
+  .shariah-flag .freg{color:var(--green);}
+</style>
+</head>
+<body>
+<div class="glow-r"></div>
+<div class="wrapper">
+
+  <header>
+    <div>
+      <div class="eyebrow">Rule-Based Governance Engine</div>
+      <h1>Risk <span>Monitor</span><br>Engine <span>v2.0</span></h1>
+      <div class="header-sub" id="headerSub">Pakistan Banking Sector · Deterministic · Auditable · Real-Time</div>
+    </div>
+    <div class="reg-badges" id="regBadges">
+      <span class="reg-badge b-sbp">SBP</span>
+      <span class="reg-badge b-peca">PECA 2016</span>
+      <span class="reg-badge b-ncsp">NCSP</span>
+      <span class="reg-badge b-pakc">PakCERT</span>
+      <span class="reg-badge b-sbp">NADRA</span>
+    </div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="p-icon" id="panelIcon">⌨</div>
+        <span class="p-title" id="panelTitle">KRI Input Parameters</span>
+      </div>
+      <div class="panel-body">
+
+        <!-- Bank Type Selector -->
+        <div class="bank-selector">
+          <button class="bank-tab tab-conv" id="tabConv" onclick="setBankType('conventional')">
+            🏦 Conventional Bank
+            <span class="btag">HBL · UBL · MCB · NBP · Allied</span>
+          </button>
+          <button class="bank-tab" id="tabIsl" onclick="setBankType('islamic')">
+            ☪ Islamic Bank
+            <span class="btag">Meezan · Bank Islami · Dubai Islamic</span>
+          </button>
+        </div>
+
+        <div class="bank-note" id="bankNote">
+          <strong>Conventional Banking Mode</strong> — KRIs follow standard SBP, PECA 2016, NCSP &amp; PakCERT frameworks applicable to interest-based commercial banks in Pakistan.
+        </div>
+
+        <!-- Dynamic KRI inputs rendered by JS -->
+        <div id="kriInputs"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-p" onclick="calculate()">Calculate Risk &amp; Compliance</button>
+          <button class="btn btn-s" onclick="resetAll()">Reset</button>
+          <button class="btn btn-s" id="exportBtn" style="display:none" onclick="exportReport()">⬇ Export</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="results-col">
+
+      <div class="score-card" id="scoreCard">
+        <div>
+          <div class="mlabel">Risk Score</div>
+          <div class="mval big ph" id="mRisk">—</div>
+          <div class="msub" id="mRiskSub">Not calculated</div>
+        </div>
+        <div>
+          <div class="mlabel">Risk Level</div>
+          <div class="mval ph" id="mLevel" style="font-size:16px;padding-top:6px">Awaiting input</div>
+        </div>
+        <div>
+          <div class="mlabel">Compliance %</div>
+          <div class="mval ph" id="mComp">—</div>
+          <div class="pb-wrap"><div class="pb-fill" id="pBar" style="width:0%;background:var(--accent)"></div></div>
+        </div>
+        <div>
+          <div class="mlabel">Control Effectiveness</div>
+          <div class="mval ph" id="mCE">—</div>
+          <div class="msub">Weighted KRI score</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="p-icon">📊</div>
+          <span class="p-title" id="tblTitle">KRI Compliance Breakdown</span>
+        </div>
+        <div style="padding:0" id="tblWrap">
+          <div class="empty-state"><div class="ei">📋</div><div class="et">No analysis yet</div><div class="es">Enter KRI values and click Calculate</div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="p-icon">🚩</div>
+          <span class="p-title">Critical Regulatory Flags</span>
+        </div>
+        <div class="panel-body">
+          <div id="flagsCon">
+            <div class="empty-state"><div class="ei">🛡</div><div class="et">No flags detected</div><div class="es">Run calculation to check regulatory violations</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-hdr">
+          <div class="p-icon">💡</div>
+          <span class="p-title">Actionable Recommendations</span>
+        </div>
+        <div class="panel-body">
+          <div id="recsCon">
+            <div class="empty-state"><div class="ei">📝</div><div class="et">Pending analysis</div><div class="es">Recommendations will appear after calculation</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================================
+// BANK PROFILES
+// =============================================================
+const PROFILES = {
+
+  conventional: {
+    label: 'Conventional Bank',
+    subtitle: 'Commercial Banking · Pakistan Banking Sector · SBP Regulated',
+    note: '<strong>Conventional Banking Mode</strong> — KRIs follow standard SBP, PECA 2016, NCSP &amp; PakCERT frameworks applicable to interest-based commercial banks (e.g. HBL, UBL, MCB, NBP).',
+    noteClass: 'bank-note',
+    badges: `<span class="reg-badge b-sbp">SBP</span>
+      <span class="reg-badge b-peca">PECA 2016</span>
+      <span class="reg-badge b-ncsp">NCSP</span>
+      <span class="reg-badge b-pakc">PakCERT</span>
+      <span class="reg-badge b-sbp">NADRA</span>`,
+
+    kris: [
+      // Section 0: Security & Compliance
+      { id:'k1',  name:'Incident Reporting Delay',                  reg:'SBP/NCSP',  thr:48,   dir:'lower', wt:5, crit:1.0, unit:'hrs',   ph:'Hours'  },
+      { id:'k2',  name:'NADRA Biometric Verification Rate',         reg:'SBP',       thr:95,   dir:'higher',wt:5, crit:0.9, unit:'%',     ph:'%'      },
+      { id:'k3',  name:'Patch Compliance Rate',                     reg:'NCSP/SBP',  thr:90,   dir:'higher',wt:5, crit:0.8, unit:'%',     ph:'%'      },
+      { id:'k4',  name:'Fraud / Anomalous Transaction Blocking Rate',reg:'PECA/SBP', thr:85,   dir:'higher',wt:4, crit:0.9, unit:'%',     ph:'%'      },
+      { id:'k5',  name:'Customer Notification Compliance',          reg:'SBP',       thr:100,  dir:'higher',wt:4, crit:0.8, unit:'%',     ph:'%'      },
+      { id:'k6',  name:'System Uptime / Availability',              reg:'SBP',       thr:99.5, dir:'higher',wt:3, crit:0.7, unit:'%',     ph:'%'      },
+      // Section 1: Access & Infrastructure
+      { id:'k7',  name:'Access Control Violation Rate',             reg:'SBP/PECA',  thr:95,   dir:'higher',wt:4, crit:1.0, unit:'%',     ph:'%'      },
+      { id:'k8',  name:'% Systems without MFA',                     reg:'SBP',       thr:20,   dir:'lower', wt:5, crit:1.0, unit:'%',     ph:'%'      },
+      { id:'k9',  name:'Unpatched Critical Vulnerabilities',        reg:'NCSP',      thr:5,    dir:'lower', wt:5, crit:1.0, unit:'count', ph:'Count'  },
+      { id:'k10', name:'BCP Test Failure Rate',                     reg:'SBP',       thr:30,   dir:'lower', wt:4, crit:0.8, unit:'%',     ph:'%'      },
+      { id:'k11', name:'RTO Compliance Rate',                       reg:'SBP',       thr:80,   dir:'higher',wt:4, crit:0.8, unit:'%',     ph:'%'      },
+      // Section 2: Detection & Response
+      { id:'k12', name:'MTTD (Mean Time to Detect)',                reg:'PakCERT',   thr:60,   dir:'lower', wt:4, crit:0.9, unit:'min',   ph:'Minutes'},
+      { id:'k13', name:'MTTR (Mean Time to Respond)',               reg:'PakCERT',   thr:4,    dir:'lower', wt:4, crit:0.9, unit:'hrs',   ph:'Hours'  }
+    ],
+    sections: [
+      { label:'Security &amp; Compliance KRIs', ids:['k1','k2','k3','k4','k5','k6'] },
+      { label:'Access &amp; Infrastructure KRIs', ids:['k7','k8','k9','k10','k11'] },
+      { label:'Detection &amp; Response KRIs', ids:['k12','k13'] }
+    ],
+    defaults: { k1:72, k2:88, k3:75, k4:60, k5:90, k6:98.2, k7:92, k8:35, k9:8, k10:45, k11:70, k12:90, k13:6, incidents:12, events:50000, impact:4 },
+
+    flags(vals) {
+      const f = [];
+      if(vals[0]>48)   f.push({reg:'SBP / NCSP',  desc:`Incident Reporting Delay exceeds 48h limit (actual: ${vals[0]}h)`, shariah:false});
+      if(vals[7]>20)   f.push({reg:'SBP',          desc:`MFA non-compliance above 20% threshold (actual: ${vals[7]}%)`, shariah:false});
+      if(vals[4]<100)  f.push({reg:'SBP',          desc:`Customer Notification below 100% requirement (actual: ${vals[4]}%)`, shariah:false});
+      if(vals[1]<95)   f.push({reg:'NADRA / SBP',  desc:`Biometric Verification Rate below 95% (actual: ${vals[1]}%)`, shariah:false});
+      if(vals[3]<85)   f.push({reg:'PECA 2016',    desc:`Fraud Blocking Rate below 85% mandate (actual: ${vals[3]}%)`, shariah:false});
+      if(vals[8]>5)    f.push({reg:'NCSP',         desc:`Unpatched Critical Vulnerabilities exceed 5 (actual: ${vals[8]})`, shariah:false});
+      if(vals[11]>60)  f.push({reg:'PakCERT',      desc:`MTTD exceeds 60 min threshold (actual: ${vals[11]} min)`, shariah:false});
+      if(vals[12]>4)   f.push({reg:'PakCERT',      desc:`MTTR exceeds 4h threshold (actual: ${vals[12]}h)`, shariah:false});
+      return f;
+    },
+    recs(results, rl, vals, flags) {
+      const r = [];
+      if(rl==='HIGH')   r.push({t:'Immediate Board Escalation', d:'Risk score exceeds HIGH threshold. Escalate to Board Risk Committee and initiate Emergency Risk Response Protocol.', tl:'24 Hours'});
+      if(vals[0]>48)    r.push({t:'Remediate Incident Reporting Delay', d:`Current delay of ${vals[0]}h violates SBP/NCSP 48h rule. Implement automated SIEM alerting and escalation workflows.`, tl:'7 Days'});
+      if(vals[7]>20)    r.push({t:'Enforce MFA Across All Systems', d:`${vals[7]}% of systems lack MFA, exceeding SBP 20% limit. Conduct inventory and enforce MFA on all critical systems.`, tl:'30 Days'});
+      if(vals[1]<95)    r.push({t:'NADRA Biometric Integration Review', d:`Biometric verification at ${vals[1]}% vs required 95%. Audit NADRA API integration and implement retry mechanisms.`, tl:'14 Days'});
+      if(vals[3]<85)    r.push({t:'Enhance Fraud Detection Controls', d:`Blocking rate of ${vals[3]}% is below PECA 85% mandate. Update rule thresholds and review false-negative patterns.`, tl:'30 Days'});
+      if(vals[8]>5)     r.push({t:'Emergency Vulnerability Patching', d:`${vals[8]} critical vulnerabilities unpatched (NCSP limit: 5). Prioritize CVSS ≥9.0 vulnerabilities immediately.`, tl:'48 Hours'});
+      if(vals[11]>60)   r.push({t:'Improve Threat Detection Capability', d:`MTTD of ${vals[11]} min exceeds PakCERT threshold. Deploy UEBA/SIEM correlation rules and enhance SOC coverage.`, tl:'30 Days'});
+      if(vals[9]>30)    r.push({t:'BCP/DR Testing Programme Overhaul', d:`BCP failure rate of ${vals[9]}% exceeds 30% SBP tolerance. Conduct root cause analysis and schedule remedial exercises.`, tl:'60 Days'});
+      r.push({t:'File Regulatory Compliance Report', d:`${flags.length} regulatory violation(s) detected. File mandatory disclosure with SBP/PakCERT and document all remediation actions.`, tl:'Immediate'});
+      return r.slice(0,8);
+    }
+  },
+
+  // ─────────────────────────────────────────────────────────
+  islamic: {
+    label: 'Islamic Bank',
+    subtitle: 'Islamic Banking · SBP-IBD Regulated · Shariah Supervised',
+    note: '<strong>Islamic Banking Mode</strong> — KRIs incorporate Shariah-specific compliance indicators per SBP Islamic Banking Department (IBD) circulars, AAOIFI standards, and SBP IBI Circular No. 3/2020. Riba-prohibition and Shariah audit compliance are core risk drivers.',
+    noteClass: 'bank-note isl-note',
+    badges: `<span class="reg-badge b-sbp">SBP</span>
+      <span class="reg-badge b-isl">SBP-IBD</span>
+      <span class="reg-badge b-peca">PECA 2016</span>
+      <span class="reg-badge b-ncsp">NCSP</span>
+      <span class="reg-badge b-pakc">PakCERT</span>
+      <span class="reg-badge b-isl">AAOIFI</span>
+      <span class="reg-badge b-sbp">NADRA</span>`,
+
+    kris: [
+      // Section 0: Shariah Compliance KRIs (Islamic-specific)
+      { id:'k1',  name:'Riba-Free Transaction Rate',                reg:'SBP-IBD / AAOIFI', thr:100, dir:'higher',wt:5, crit:1.0, unit:'%',     ph:'%'       },
+      { id:'k2',  name:'Shariah Audit Finding Closure Rate',        reg:'SBP-IBD',          thr:90,  dir:'higher',wt:5, crit:1.0, unit:'%',     ph:'%'       },
+      { id:'k3',  name:'Murabaha / Musharaka Doc Completeness',     reg:'SBP-IBD',          thr:98,  dir:'higher',wt:4, crit:0.9, unit:'%',     ph:'%'       },
+      { id:'k4',  name:'Zakat Calculation Error Rate',              reg:'SBP-IBD',          thr:2,   dir:'lower', wt:4, crit:0.9, unit:'%',     ph:'%'       },
+      { id:'k5',  name:'Profit Rate Disclosure Accuracy',           reg:'SBP-IBD',          thr:100, dir:'higher',wt:4, crit:0.8, unit:'%',     ph:'%'       },
+      // Section 1: Security & Operational KRIs
+      { id:'k6',  name:'Incident Reporting Delay',                  reg:'SBP/NCSP',         thr:48,  dir:'lower', wt:5, crit:1.0, unit:'hrs',   ph:'Hours'   },
+      { id:'k7',  name:'NADRA Biometric Verification Rate',         reg:'SBP',              thr:95,  dir:'higher',wt:5, crit:0.9, unit:'%',     ph:'%'       },
+      { id:'k8',  name:'Fraud / Anomalous Transaction Blocking Rate',reg:'PECA/SBP',        thr:85,  dir:'higher',wt:4, crit:0.9, unit:'%',     ph:'%'       },
+      { id:'k9',  name:'Customer Notification Compliance',          reg:'SBP',              thr:100, dir:'higher',wt:4, crit:0.8, unit:'%',     ph:'%'       },
+      { id:'k10', name:'System Uptime / Availability',              reg:'SBP',              thr:99.5,dir:'higher',wt:3, crit:0.7, unit:'%',     ph:'%'       },
+      // Section 2: IT & Detection KRIs
+      { id:'k11', name:'% Systems without MFA',                     reg:'SBP',              thr:20,  dir:'lower', wt:5, crit:1.0, unit:'%',     ph:'%'       },
+      { id:'k12', name:'Unpatched Critical Vulnerabilities',        reg:'NCSP',             thr:5,   dir:'lower', wt:5, crit:1.0, unit:'count', ph:'Count'   },
+      { id:'k13', name:'MTTD (Mean Time to Detect)',                reg:'PakCERT',          thr:60,  dir:'lower', wt:4, crit:0.9, unit:'min',   ph:'Minutes' }
+    ],
+    sections: [
+      { label:'Shariah Compliance KRIs',        ids:['k1','k2','k3','k4','k5'], isl:true },
+      { label:'Security &amp; Operational KRIs', ids:['k6','k7','k8','k9','k10'] },
+      { label:'IT &amp; Detection KRIs',         ids:['k11','k12','k13'] }
+    ],
+    defaults: { k1:97, k2:78, k3:88, k4:4.5, k5:92, k6:60, k7:91, k8:72, k9:95, k10:99.1, k11:28, k12:7, k13:80, incidents:8, events:40000, impact:4 },
+
+    flags(vals) {
+      const f = [];
+      // Shariah-specific flags first (highest severity)
+      if(vals[0]<100)  f.push({reg:'SBP-IBD / AAOIFI', desc:`CRITICAL SHARIAH VIOLATION — Riba-Free Transaction Rate is ${vals[0]}%. Any interest-bearing transaction is impermissible. Immediate SSB notification required.`, shariah:true});
+      if(vals[1]<90)   f.push({reg:'SBP-IBD',          desc:`Shariah Audit Finding Closure Rate below 90% SBP-IBD threshold (actual: ${vals[1]}%). Unresolved findings pose Shariah non-compliance risk.`, shariah:true});
+      if(vals[2]<98)   f.push({reg:'SBP-IBD',          desc:`Murabaha/Musharaka Documentation below 98% completeness (actual: ${vals[2]}%). Incomplete Islamic finance contracts are Shariah non-compliant.`, shariah:true});
+      if(vals[3]>2)    f.push({reg:'SBP-IBD',          desc:`Zakat Calculation Error Rate exceeds 2% tolerance (actual: ${vals[3]}%). Incorrect Zakat deductions affect customer trust and regulatory standing.`, shariah:true});
+      if(vals[4]<100)  f.push({reg:'SBP-IBD',          desc:`Profit Rate Disclosure Accuracy below 100% (actual: ${vals[4]}%). Inaccurate disclosures violate SBP Consumer Protection Framework.`, shariah:true});
+      // Standard security flags
+      if(vals[5]>48)   f.push({reg:'SBP / NCSP',       desc:`Incident Reporting Delay exceeds 48h limit (actual: ${vals[5]}h)`, shariah:false});
+      if(vals[6]<95)   f.push({reg:'NADRA / SBP',      desc:`Biometric Verification Rate below 95% (actual: ${vals[6]}%)`, shariah:false});
+      if(vals[7]<85)   f.push({reg:'PECA 2016',         desc:`Fraud Blocking Rate below 85% mandate (actual: ${vals[7]}%)`, shariah:false});
+      if(vals[10]>20)  f.push({reg:'SBP',              desc:`MFA non-compliance above 20% threshold (actual: ${vals[10]}%)`, shariah:false});
+      if(vals[11]>5)   f.push({reg:'NCSP',             desc:`Unpatched Critical Vulnerabilities exceed 5 (actual: ${vals[11]})`, shariah:false});
+      if(vals[12]>60)  f.push({reg:'PakCERT',          desc:`MTTD exceeds 60 min threshold (actual: ${vals[12]} min)`, shariah:false});
+      return f;
+    },
+    recs(results, rl, vals, flags) {
+      const r = [];
+      if(vals[0]<100) r.push({t:'🚨 CRITICAL: Halt & Purify Riba Transactions', d:`Riba-Free rate is ${vals[0]}% — this is a fundamental Shariah violation. Immediately suspend affected products, conduct Shariah purification (Tatheer), notify Shariah Supervisory Board, and report to SBP-IBD within 24h.`, tl:'Immediate'});
+      if(rl==='HIGH')  r.push({t:'Board & Shariah Supervisory Board Escalation', d:'Risk score is HIGH. Notify Board Risk Committee AND convene an emergency Shariah Supervisory Board (SSB) session per SBP IBD Circular requirements.', tl:'24 Hours'});
+      if(vals[1]<90)  r.push({t:'Accelerate Shariah Audit Finding Closure', d:`Closure rate of ${vals[1]}% is below 90% SBP-IBD threshold. Assign dedicated Shariah compliance officers per finding and set weekly SSB review cadence.`, tl:'14 Days'});
+      if(vals[2]<98)  r.push({t:'Fix Murabaha / Musharaka Documentation', d:`Documentation completeness at ${vals[2]}%. Audit all open contracts, involve Shariah reviewer, and implement a contract checklist system.`, tl:'7 Days'});
+      if(vals[3]>2)   r.push({t:'Audit Zakat Calculation Engine', d:`Zakat error rate of ${vals[3]}% exceeds 2% SBP-IBD tolerance. Engage external Shariah auditor to verify calculation logic and remediate all affected customer accounts.`, tl:'30 Days'});
+      if(vals[4]<100) r.push({t:'Correct Profit Rate Disclosures', d:`Disclosure accuracy at ${vals[4]}%. Review all customer-facing profit rate communications and correct inaccurate disclosures under SBP Consumer Protection Framework.`, tl:'14 Days'});
+      if(vals[5]>48)  r.push({t:'Remediate Incident Reporting Delay', d:`Current delay of ${vals[5]}h violates SBP/NCSP 48h rule. Implement automated SIEM alerting and escalation workflows.`, tl:'7 Days'});
+      if(vals[11]>5)  r.push({t:'Emergency Vulnerability Patching', d:`${vals[11]} critical vulnerabilities unpatched (NCSP limit: 5). Prioritize CVSS ≥9.0 vulnerabilities immediately.`, tl:'48 Hours'});
+      r.push({t:'File SBP-IBD Regulatory Disclosure', d:`${flags.length} violation(s) detected including ${flags.filter(f=>f.shariah).length} Shariah-specific flag(s). File mandatory disclosure with SBP Islamic Banking Department and record all SSB decisions.`, tl:'Immediate'});
+      return r.slice(0,8);
+    }
+  }
+};
+
+// =============================================================
+// STATE
+// =============================================================
+let activeType = 'conventional';
+
+// =============================================================
+// INIT
+// =============================================================
+window.addEventListener('DOMContentLoaded', () => renderInputs('conventional'));
+
+// =============================================================
+// SWITCH BANK TYPE
+// =============================================================
+function setBankType(type) {
+  if(type === activeType) return;
+  activeType = type;
+  const p = PROFILES[type];
+
+  // Tabs
+  document.getElementById('tabConv').className = 'bank-tab' + (type==='conventional' ? ' tab-conv' : '');
+  document.getElementById('tabIsl').className  = 'bank-tab' + (type==='islamic'      ? ' tab-isl'  : '');
+
+  // Note
+  const note = document.getElementById('bankNote');
+  note.className = p.noteClass;
+  note.innerHTML = p.note;
+
+  // Badges
+  document.getElementById('regBadges').innerHTML = p.badges;
+
+  // Subtitle
+  document.getElementById('headerSub').textContent = p.subtitle;
+
+  renderInputs(type);
+  clearResults();
+}
+
+// =============================================================
+// RENDER KRI INPUTS
+// =============================================================
+function renderInputs(type) {
+  const p = PROFILES[type];
+  const kriMap = {};
+  p.kris.forEach(k => kriMap[k.id] = k);
+
+  let html = '';
+  p.sections.forEach((sec, si) => {
+    if(si > 0) html += '<hr>';
+    const labelClass = sec.isl ? 'slabel isl-label' : 'slabel';
+    html += `<div class="fsec"><div class="${labelClass}">${sec.label}</div>`;
+    sec.ids.forEach(id => {
+      const k = kriMap[id];
+      if(!k) return;
+      const dirSymbol = k.dir === 'higher' ? '≥' : '≤';
+      const dirLabel  = k.dir === 'higher' ? '↑ Higher Better' : '↓ Lower Better';
+      const unitDisp  = k.unit === '%' ? '%' : ' ' + k.unit;
+      const step      = (k.unit==='hrs' && k.thr<=10) ? ' step="0.5"' : (k.unit==='%' && k.thr<5) ? ' step="0.1"' : '';
+      const defVal    = p.defaults[id] !== undefined ? p.defaults[id] : '';
+      html += `
+        <div class="kr">
+          <div class="krl"><span class="krn">${k.name}</span><span class="krm">${k.reg}</span></div>
+          <div class="krt">Threshold: ${dirSymbol} ${k.thr}${unitDisp} (${dirLabel})</div>
+          <input type="number" id="${id}" value="${defVal}" min="0"${k.unit==='%'?' max="100"':''}${step} placeholder="${k.ph}">
+        </div>`;
+    });
+    html += '</div>';
+  });
+
+  // Risk params
+  const d = p.defaults;
+  html += `<hr>
+    <div class="fsec">
+      <div class="slabel">Risk Parameters</div>
+      <div class="pgrid">
+        <div class="pg"><label>Incident Count</label><input type="number" id="incidents" value="${d.incidents}" min="0" placeholder="e.g. 12"></div>
+        <div class="pg"><label>Total Events</label><input type="number" id="events" value="${d.events}" min="1" placeholder="e.g. 50000"></div>
+        <div class="pg" style="grid-column:1/-1"><label>Impact Score <span style="color:var(--text3)">(1–5)</span></label><input type="number" id="impact" value="${d.impact}" min="1" max="5" placeholder="1 to 5"></div>
+      </div>
+      <div class="err-msg" id="paramError">Please enter valid numeric values for all parameters.</div>
+    </div>`;
+
+  document.getElementById('kriInputs').innerHTML = html;
+}
+
+// =============================================================
+// HELPERS
+// =============================================================
+function gv(id) { const el=document.getElementById(id); if(!el) return null; const v=parseFloat(el.value); return isNaN(v)?null:v; }
+
+function calcKRI(actual, k) {
+  let s;
+  if(k.dir==='higher') { s = actual/k.thr; }
+  else { if(actual===0) return {raw:1, final:k.crit*(k.wt/5)}; s = k.thr/actual; }
+  if(s>1) s=1;
+  return {raw:s, final:s*k.crit*(k.wt/5)};
+}
+
+function getStatus(raw) { return raw>=0.8?'Compliant':raw>=0.5?'Partially Compliant':'Non-Compliant'; }
+function getRiskLevel(rs) { return rs>=0.7?'HIGH':rs>=0.4?'MEDIUM':'LOW'; }
+function sIcon(s) { return s==='Compliant'?'✅':s==='Partially Compliant'?'⚠️':'❌'; }
+function sCls(s)  { return s==='Compliant'?'s-c':s==='Partially Compliant'?'s-p':'s-n'; }
+function scCls(r) { return r>=0.8?'sc-c':r>=0.5?'sc-p':'sc-n'; }
+
+// =============================================================
+// CALCULATE
+// =============================================================
+function calculate() {
+  const p = PROFILES[activeType];
+  const vals = p.kris.map(k => gv(k.id));
+  const inc=gv('incidents'), ev=gv('events'), imp=gv('impact');
+  const errEl=document.getElementById('paramError');
+  if(vals.some(v=>v===null)||inc===null||ev===null||imp===null||ev<=0||imp<1||imp>5){
+    errEl.classList.add('vis'); return;
+  }
+  errEl.classList.remove('vis');
+
+  const results = p.kris.map((k,i)=>{ const c=calcKRI(vals[i],k); return {...k,actual:vals[i],raw:c.raw,final:c.final,status:getStatus(c.raw)}; });
+  const ce = results.reduce((s,r)=>s+r.final,0)/results.length;
+  const likelihood = inc/ev;
+  let rs = Math.min(likelihood*(imp/5)*(1-ce), 1);
+  const compPct = (results.filter(r=>r.status==='Compliant').length/results.length)*100;
+  const rl = getRiskLevel(rs);
+  const flags = p.flags(vals);
+  const recs  = p.recs(results, rl, vals, flags);
+
+  // ── Score card ──
+  document.getElementById('scoreCard').className = 'score-card '+rl.toLowerCase();
+
+  const mR=document.getElementById('mRisk');
+  mR.textContent=rs.toFixed(4); mR.className='mval big';
+  mR.style.color=rl==='HIGH'?'var(--red)':rl==='MEDIUM'?'var(--orange)':'var(--green)';
+  document.getElementById('mRiskSub').textContent='Likelihood × Impact × (1 − CE)';
+
+  const mL=document.getElementById('mLevel');
+  mL.innerHTML=`<span class="risk-badge r-${rl}">${rl}</span>`;
+  mL.className='mval'; mL.style.fontSize='14px';
+
+  const mC=document.getElementById('mComp');
+  mC.textContent=compPct.toFixed(1)+'%'; mC.className='mval';
+  mC.style.color=compPct>=80?'var(--green)':compPct>=50?'var(--orange)':'var(--red)';
+  const pb=document.getElementById('pBar');
+  pb.style.width=compPct+'%';
+  pb.style.background=compPct>=80?'var(--green)':compPct>=50?'var(--orange)':'var(--red)';
+
+  const mCE=document.getElementById('mCE');
+  mCE.textContent=ce.toFixed(4); mCE.className='mval'; mCE.style.color='var(--accent)';
+
+  // ── KRI Table ──
+  let html=`<div class="tw"><table><thead><tr><th>KRI</th><th>Actual</th><th>Score</th><th>Status</th><th>Regulation</th></tr></thead><tbody>`;
+  results.forEach((r,i)=>{
+    const u=r.unit==='%'?'%':' '+r.unit;
+    html+=`<tr class="ani" style="animation-delay:${i*25}ms">
+      <td><div class="rn">${sIcon(r.status)} ${r.name}</div><div class="rr">Threshold: ${r.thr}${u} (${r.dir==='higher'?'↑ Higher':'↓ Lower'} Better)</div></td>
+      <td><div class="va">${r.actual}${u}</div><div class="vt">vs ${r.thr}${u}</div></td>
+      <td><span class="sp ${scCls(r.raw)}">${r.raw.toFixed(3)}</span></td>
+      <td><span class="sb ${sCls(r.status)}">${r.status}</span></td>
+      <td><span class="rr" style="font-size:10px">${r.reg}</span></td>
+    </tr>`;
+  });
+  html+='</tbody></table></div>';
+  document.getElementById('tblWrap').innerHTML=html;
+
+  // ── Flags ──
+  const fc=document.getElementById('flagsCon');
+  if(flags.length===0){
+    fc.innerHTML=`<div class="empty-state"><div class="ei">✅</div><div class="et">No regulatory violations detected</div><div class="es">All indicators within acceptable thresholds</div></div>`;
+  } else {
+    let fh='<div class="flags-list">';
+    flags.forEach((f,i)=>{
+      const extraCls = f.shariah ? ' shariah-flag' : '';
+      fh+=`<div class="flag-item${extraCls} ani" style="animation-delay:${i*35}ms">
+        <div class="fi">${f.shariah?'⚡':'🚩'}</div>
+        <div><div class="freg">${f.reg}${f.shariah?' · SHARIAH':''}</div><div class="fdesc">${f.desc}</div></div>
+      </div>`;
+    });
+    fc.innerHTML=fh+'</div>';
+  }
+
+  // ── Recommendations ──
+  let rh='<div class="rec-list">';
+  recs.forEach((r,i)=>{
+    rh+=`<div class="rec-item ani" style="animation-delay:${i*35}ms">
+      <div class="rnum">${String(i+1).padStart(2,'0')}</div>
+      <div><div class="rtitle">${r.t}</div><div class="rdesc">${r.d}</div><span class="rtl">⏱ ${r.tl}</span></div>
+    </div>`;
+  });
+  document.getElementById('recsCon').innerHTML=rh+'</div>';
+
+  document.getElementById('exportBtn').style.display='';
+  window._lastReport = { rs, rl, compPct, ce, results, flags, recs, inc, ev, imp, bankLabel:p.label, bankType:activeType };
+}
+
+// =============================================================
+// EXPORT
+// =============================================================
+function exportReport(){
+  const d=window._lastReport;
+  if(!d){ alert('Please run a calculation first.'); return; }
+  const now=new Date();
+  const ts=now.toLocaleString('en-PK',{timeZone:'Asia/Karachi'});
+  const islLine = d.bankType==='islamic' ? ' | SBP-IBD | AAOIFI' : '';
+
+  const flagRows = d.flags.length
+    ? d.flags.map(f=>`    ${f.shariah?'[SHARIAH]':'[SEC]    '} [${f.reg}] ${f.desc}`).join('\n')
+    : '    No regulatory violations detected.';
+
+  const recRows = d.recs.map((r,i)=>
+    `    ${String(i+1).padStart(2,'0')}. ${r.t} [${r.tl}]\n        ${r.d}`
+  ).join('\n\n');
+
+  const kriRows = d.results.map(r=>{
+    const u=r.unit==='%'?'%':' '+r.unit;
+    const icon=r.status==='Compliant'?'[OK] ':r.status==='Partially Compliant'?'[!!] ':'[XX] ';
+    return `    ${icon}${r.name.padEnd(44)} Actual:${String(r.actual+u).padStart(9)}  Score:${r.raw.toFixed(3).padStart(7)}  ${r.status.padEnd(20)} [${r.reg}]`;
+  }).join('\n');
+
+  const report =
+`================================================================================
+  GOVERNANCE RISK MONITORING ENGINE — SUMMARY REPORT
+  Bank Type : ${d.bankLabel}
+  Regulatory: SBP | PECA 2016 | NCSP | PakCERT${islLine} | NADRA
+================================================================================
+  Generated : ${ts}
+  Parameters: Incidents=${d.inc}  Total Events=${d.ev}  Impact Score=${d.imp}/5
+================================================================================
+
+  OVERALL RISK ASSESSMENT
+  ─────────────────────────────────────────────────────────────────────────────
+  Risk Score            : ${d.rs.toFixed(4)}
+  Risk Level            : ${d.rl}
+  Compliance Rate       : ${d.compPct.toFixed(1)}%
+  Control Effectiveness : ${d.ce.toFixed(4)}
+
+================================================================================
+
+  KRI COMPLIANCE BREAKDOWN (${d.results.length} Key Risk Indicators)
+  ─────────────────────────────────────────────────────────────────────────────
+${kriRows}
+
+================================================================================
+
+  CRITICAL REGULATORY FLAGS (${d.flags.length} violation${d.flags.length!==1?'s':''} detected)
+  ─────────────────────────────────────────────────────────────────────────────
+${flagRows}
+
+================================================================================
+
+  ACTIONABLE RECOMMENDATIONS
+  ─────────────────────────────────────────────────────────────────────────────
+${recRows}
+
+================================================================================
+  CALCULATION METHODOLOGY (Deterministic / Rule-Based)
+  ─────────────────────────────────────────────────────────────────────────────
+  Step 1  Normalize : Higher-Better → Score = Actual/Threshold
+                      Lower-Better  → Score = Threshold/Actual (capped at 1.0)
+  Step 2  Criticality : Score × Criticality_Weight
+  Step 3  KRI Weight  : Score × (Weight / 5)
+  Step 4  Control Effectiveness = SUM(Final_KRI_Scores) / Total_KRIs
+  Step 5  Risk Score = (Incidents/Events) × (Impact/5) × (1 − CE)
+  Status  : Compliant ≥0.8  |  Partially Compliant 0.5–0.79  |  Non-Compliant <0.5
+================================================================================
+  END OF REPORT — ${d.bankLabel.toUpperCase()}
+================================================================================`;
+
+  const blob=new Blob([report],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`Risk_Report_${d.bankType==='islamic'?'Islamic':'Conventional'}_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// =============================================================
+// RESET
+// =============================================================
+function clearResults(){
+  document.getElementById('exportBtn').style.display='none';
+  document.getElementById('scoreCard').className='score-card';
+  const mR=document.getElementById('mRisk'); mR.textContent='—'; mR.className='mval big ph'; mR.style.color='';
+  document.getElementById('mRiskSub').textContent='Not calculated';
+  const mL=document.getElementById('mLevel'); mL.innerHTML='Awaiting input'; mL.className='mval ph'; mL.style.fontSize='16px';
+  const mC=document.getElementById('mComp'); mC.textContent='—'; mC.className='mval ph'; mC.style.color='';
+  const mCE=document.getElementById('mCE'); mCE.textContent='—'; mCE.className='mval ph'; mCE.style.color='';
+  document.getElementById('pBar').style.width='0%';
+  document.getElementById('tblWrap').innerHTML='<div class="empty-state"><div class="ei">📋</div><div class="et">No analysis yet</div><div class="es">Enter KRI values and click Calculate</div></div>';
+  document.getElementById('flagsCon').innerHTML='<div class="empty-state"><div class="ei">🛡</div><div class="et">No flags detected</div><div class="es">Run calculation to check regulatory violations</div></div>';
+  document.getElementById('recsCon').innerHTML='<div class="empty-state"><div class="ei">📝</div><div class="et">Pending analysis</div><div class="es">Recommendations will appear after calculation</div></div>';
+}
+
+function resetAll(){
+  renderInputs(activeType);
+  clearResults();
+}
+</script>
+</body>
+</html>
